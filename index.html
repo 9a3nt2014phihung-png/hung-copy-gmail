@@ -179,206 +179,187 @@ GrizzlySMS API · Number Panel · API V2
 <script>
 const $ = id => document.getElementById(id);
 
-function showStatus(message,type=""){
-  $("status").className="status "+type;
-  $("status").textContent=message;
+const errorText = {
+  BAD_KEY: "API key không hợp lệ. Hãy kiểm tra lại API key.",
+  BAD_ACTION: "Action không hợp lệ. Hãy kiểm tra endpoint và action API.",
+  NO_BALANCE: "Số dư tài khoản không đủ.",
+  NO_NUMBERS: "Hiện không có số phù hợp. Thử lại hoặc chọn quốc gia khác.",
+  SERVICE_UNAVAILABLE_REGION: "Dịch vụ bị hạn chế tại khu vực/IP hiện tại.",
+  BAD_SERVICE: "Mã dịch vụ không hợp lệ.",
+  BAD_COUNTRY: "Mã quốc gia không hợp lệ.",
+  ACCOUNT_BLOCKED: "Tài khoản API bị khóa hoặc hạn chế."
+};
+
+function showStatus(message, type = "") {
+  $("status").className = "status " + type;
+  $("status").textContent = message;
 }
 
-function copyValue(value,button){
-  if(!value)return;
-
-  navigator.clipboard.writeText(String(value))
-  .then(()=>{
-    const old=button.textContent;
-    button.textContent="Đã copy";
-    setTimeout(()=>button.textContent=old,1200);
-  })
-  .catch(()=>{
-    showStatus("Không thể copy tự động. Hãy copy thủ công.","err");
-  });
+async function copyValue(value, button) {
+  if (!value) return;
+  try {
+    await navigator.clipboard.writeText(String(value));
+    const old = button.textContent;
+    button.textContent = "Đã copy";
+    setTimeout(() => button.textContent = old, 1200);
+  } catch {
+    showStatus("Không thể copy tự động. Hãy copy thủ công.", "err");
+  }
 }
 
-function renderResult(activationId,phone,cost){
-  $("resultBox").innerHTML=`
-    <div class="result-label">Activation ID</div>
-    <div class="big code" id="activationId"></div>
-
-    <div class="copyrow">
-      <span>Mã đơn thuê</span>
-      <button class="copy" id="copyId">Copy ID</button>
-    </div>
-
-    <div class="result-label" style="margin-top:18px">Phone number</div>
+function renderResult(activationId, phone, cost, extra = {}) {
+  $("resultBox").innerHTML = `
+    <div class="result-label">Phone number</div>
     <div class="big phone" id="phoneNumber"></div>
-
     <div class="copyrow">
       <span>Số điện thoại</span>
-      <button class="copy" id="copyPhone">Copy số</button>
+      <button class="copy" id="copyPhone" type="button">Copy số</button>
+    </div>
+
+    <div class="result-label" style="margin-top:18px">Activation ID</div>
+    <div class="big code" id="activationId"></div>
+    <div class="copyrow">
+      <span>Mã đơn thuê</span>
+      <button class="copy" id="copyId" type="button">Copy ID</button>
     </div>
 
     <div class="result-label" style="margin-top:18px">Activation cost</div>
     <div class="big" id="activationCost"></div>
   `;
 
-  $("activationId").textContent=activationId;
-  $("phoneNumber").textContent=phone;
-  $("activationCost").textContent=cost ?? "Không có dữ liệu";
+  $("activationId").textContent = String(activationId);
+  $("phoneNumber").textContent = String(phone);
+  $("activationCost").textContent =
+    cost === undefined || cost === null || cost === ""
+      ? "Không có dữ liệu"
+      : String(cost);
 
-  $("copyId").addEventListener("click",()=>{
-    copyValue(activationId,$("copyId"));
-  });
-
-  $("copyPhone").addEventListener("click",()=>{
-    copyValue(phone,$("copyPhone"));
-  });
+  $("copyId").addEventListener("click", () =>
+    copyValue(activationId, $("copyId"))
+  );
+  $("copyPhone").addEventListener("click", () =>
+    copyValue(phone, $("copyPhone"))
+  );
 }
 
-function showApiError(body){
-  const messages={
-    BAD_KEY:"API key không hợp lệ. Kiểm tra lại API key.",
-    BAD_ACTION:"Action không hợp lệ. Kiểm tra phiên bản API.",
-    NO_BALANCE:"Số dư tài khoản không đủ.",
-    NO_NUMBERS:"Không có số phù hợp. Thử quốc gia hoặc dịch vụ khác.",
-    SERVICE_UNAVAILABLE_REGION:"Khu vực/IP hiện tại bị hạn chế.",
-    ACCOUNT_BLOCKED:"Tài khoản API bị khóa.",
-    BAD_SERVICE:"Mã dịch vụ không hợp lệ.",
-    BAD_COUNTRY:"Mã quốc gia không hợp lệ."
-  };
+function displayApiError(body, data) {
+  const rawError =
+    (data && (data.error || data.message || data.status || data.response)) ||
+    body;
 
-  showStatus(messages[body] || ("API trả về: "+body),"err");
+  const key = String(rawError).trim();
+  showStatus(errorText[key] || ("API trả về: " + key), "err");
 }
 
-$("requestForm").addEventListener("submit",async e=>{
+$("requestForm").addEventListener("submit", async event => {
+  event.preventDefault();
 
-  e.preventDefault();
+  const key = $("apiKey").value.trim();
+  const service = $("service").value.trim();
 
-  const key=$("apiKey").value.trim();
-  const service=$("service").value.trim();
-
-  if(!key || !service){
-    showStatus("Vui lòng nhập API key và service.","err");
+  if (!key || !service) {
+    showStatus("Vui lòng nhập API KEY và SERVICE.", "err");
     return;
   }
 
-  const params=new URLSearchParams({
-    api_key:key,
-    action:"getNumberV2",
-    service:service,
-    country:$("country").value.trim() || "any"
-  });
+  // Tạo đúng các tham số của getNumberV2.
+  const params = new URLSearchParams();
+  params.set("api_key", key);
+  params.set("action", "getNumberV2");
+  params.set("service", service);
+  params.set("country", $("country").value.trim() || "any");
 
   [
     "maxPrice",
-    "minPrice",
     "providerIds",
     "exceptProviderIds",
-    "phoneException"
-  ].forEach(id=>{
-    const value=$(id).value.trim();
-    if(value)params.set(id,value);
+    "phoneException",
+    "minPrice"
+  ].forEach(id => {
+    const value = $(id).value.trim();
+    if (value !== "") params.set(id, value);
   });
 
-  const btn=$("submitBtn");
-
-  btn.disabled=true;
-  btn.textContent="Đang gửi yêu cầu...";
-
+  const button = $("submitBtn");
+  button.disabled = true;
+  button.textContent = "Đang gửi yêu cầu...";
   showStatus("Đang kết nối GrizzlySMS API V2...");
 
-  try{
-
-    const url=
-      "https://api.grizzlysms.com/stubs/handler_api.php?"
-      +params.toString();
-
-    const response=await fetch(url,{
-      method:"GET"
+  try {
+    const endpoint = "https://api.grizzlysms.com/stubs/handler_api.php";
+    const response = await fetch(endpoint + "?" + params.toString(), {
+      method: "GET",
+      cache: "no-store"
     });
 
-    const body=(await response.text()).trim();
+    const body = (await response.text()).trim();
 
-    if(!response.ok){
-      throw new Error("HTTP "+response.status+": "+body);
+    if (!response.ok) {
+      throw new Error("HTTP " + response.status + " — " + body);
     }
 
     let data;
-
-    try{
-      data=JSON.parse(body);
-    }catch{
-      showApiError(body);
+    try {
+      data = JSON.parse(body);
+    } catch {
+      displayApiError(body, null);
       return;
     }
 
-    // Kiểm tra dữ liệu thuê số V2
-    if(
+    // API V2 thành công khi có cả activationId và phoneNumber.
+    if (
+      data &&
       data.activationId !== undefined &&
-      data.phoneNumber !== undefined
-    ){
-
+      data.activationId !== null &&
+      data.phoneNumber
+    ) {
       renderResult(
         data.activationId,
         data.phoneNumber,
-        data.activationCost
+        data.activationCost,
+        data
       );
 
       showStatus(
-        "Thuê số thành công!\n"+
-        "Activation ID: "+data.activationId+"\n"+
-        "Phone: "+data.phoneNumber+"\n"+
-        "Cost: "+(data.activationCost ?? "N/A")+
-        "\n\nĐơn thuê đã được tạo. Đang chờ SMS.",
+        "Thuê số thành công!\n" +
+        "Số điện thoại: " + data.phoneNumber + "\n" +
+        "Activation ID: " + data.activationId + "\n" +
+        "Giá thuê: " +
+        (data.activationCost ?? "Không có dữ liệu") +
+        "\nĐơn thuê đã được tạo. Activation ID không phải mã OTP.",
         "ok"
       );
-
-    }else{
-
-      const error=
-        data.message ||
-        data.error ||
-        data.status ||
-        body;
-
-      showApiError(String(error));
+    } else {
+      displayApiError(body, data);
     }
-
-  }catch(err){
-
-    const msg=String(err);
-
-    if(
-      msg.includes("Failed to fetch") ||
-      msg.includes("NetworkError")
-    ){
+  } catch (error) {
+    const message = String(error);
+    if (
+      message.includes("Failed to fetch") ||
+      message.includes("NetworkError")
+    ) {
       showStatus(
-        "Không thể kết nối API. Có thể do CORS hoặc lỗi mạng. Hãy sử dụng backend/Cloudflare Worker làm proxy.",
+        "Không thể gọi API từ trình duyệt. Nguyên nhân có thể là CORS hoặc lỗi mạng. " +
+        "Hãy dùng backend/Cloudflare Worker làm proxy.",
         "err"
       );
-    }else{
-      showStatus(msg,"err");
+    } else {
+      showStatus(message, "err");
     }
-
-  }finally{
-
-    btn.disabled=false;
-    btn.textContent="Lấy số điện thoại";
-
+  } finally {
+    button.disabled = false;
+    button.textContent = "Lấy số điện thoại";
   }
-
 });
 
-$("requestForm").addEventListener("reset",()=>{
-  setTimeout(()=>{
-    $("resultBox").innerHTML=`
-      <div class="empty">
-        <b>Chưa có số điện thoại</b>
-        Điền thông tin rồi nhấn “Lấy số điện thoại”.
-      </div>
-    `;
+$("requestForm").addEventListener("reset", () => {
+  setTimeout(() => {
+    $("resultBox").innerHTML =
+      '<div class="empty"><b>Chưa có số điện thoại</b>' +
+      'Điền thông tin rồi nhấn “Lấy số điện thoại”.</div>';
     showStatus("Đã xóa biểu mẫu.");
-  },0);
+  }, 0);
 });
-
 </script>
 </body>
 </html>
