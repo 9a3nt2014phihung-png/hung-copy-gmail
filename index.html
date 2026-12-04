@@ -1,107 +1,384 @@
+
 <!DOCTYPE html>
 <html lang="vi">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>GrizzlySMS — Thuê số điện thoại</title>
+
 <style>
-:root{color-scheme:dark;--bg:#0b1020;--panel:#121a2e;--line:#26334e;--muted:#9aa8c2;--text:#edf3ff;--accent:#6d8cff;--green:#31c48d;--red:#ff6b78}
-*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 15% 0%,#1b2a50 0,transparent 35%),var(--bg);font:15px/1.5 Inter,system-ui,Segoe UI,sans-serif;color:var(--text)}
-.wrap{max-width:1050px;margin:42px auto;padding:0 18px}.top{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:24px}.brand{font-size:22px;font-weight:800;letter-spacing:.2px}.brand span{color:#8ea5ff}.tag{color:var(--muted);font-size:12px;border:1px solid var(--line);padding:6px 10px;border-radius:20px}
-.grid{display:grid;grid-template-columns:1.1fr .9fr;gap:18px}.panel{background:linear-gradient(180deg,#151f36,#10182a);border:1px solid var(--line);border-radius:18px;padding:22px;box-shadow:0 16px 45px #0003}.panel h2{font-size:17px;margin:0 0 18px}.fields{display:grid;grid-template-columns:1fr 1fr;gap:14px}.field.full{grid-column:1/-1}label{display:block;color:#b8c5dc;font-size:12px;margin:0 0 7px}input{width:100%;background:#0b1325;border:1px solid #2a3958;border-radius:10px;padding:12px;color:var(--text);outline:none}input:focus{border-color:var(--accent);box-shadow:0 0 0 3px #6d8cff22}.hint{font-size:11px;color:var(--muted);margin-top:5px}.actions{display:flex;gap:10px;margin-top:18px;flex-wrap:wrap}button{border:0;border-radius:10px;padding:12px 17px;font-weight:700;cursor:pointer}.primary{background:var(--accent);color:white}.secondary{background:#263550;color:#e8efff}.primary:disabled{opacity:.55;cursor:wait}
-.result{min-height:230px;background:#0b1325;border:1px dashed #354665;border-radius:14px;padding:18px;display:flex;flex-direction:column;justify-content:center}.empty{text-align:center;color:var(--muted)}.empty b{display:block;color:#dce6fa;font-size:16px;margin-bottom:5px}.result-label{color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:1px}.big{font-size:25px;font-weight:800;letter-spacing:1px;overflow-wrap:anywhere;margin:5px 0 14px}.code{color:#9fb4ff}.phone{color:#62ddb0}.copyrow{display:flex;justify-content:space-between;align-items:center;gap:8px;border-top:1px solid var(--line);padding-top:12px;margin-top:8px}.copy{padding:7px 10px;background:#263550;color:white;font-size:12px}.status{font-size:13px;color:var(--muted);margin-top:12px;white-space:pre-wrap;overflow-wrap:anywhere}.status.ok{color:var(--green)}.status.err{color:var(--red)}.warning{margin-top:18px;padding:12px 14px;border-radius:12px;background:#3a2c16;border:1px solid #6e5428;color:#f4d69a;font-size:12px}.errors{margin-top:18px}.errors h3{font-size:13px;margin:0 0 8px}.errors ul{padding-left:18px;margin:0;color:var(--muted);font-size:12px}.foot{color:#72819d;text-align:center;font-size:11px;margin:22px 0}
-@media(max-width:760px){.grid{grid-template-columns:1fr}.fields{grid-template-columns:1fr}.field.full{grid-column:auto}.wrap{margin:24px auto}.top{align-items:flex-start;flex-direction:column}}
+:root{
+  color-scheme:dark;
+  --bg:#0b1020;--panel:#121a2e;--line:#26334e;
+  --muted:#9aa8c2;--text:#edf3ff;
+  --accent:#6d8cff;--green:#31c48d;--red:#ff6b78
+}
+*{box-sizing:border-box}
+body{
+  margin:0;
+  background:radial-gradient(circle at 15% 0%,#1b2a50 0,transparent 35%),var(--bg);
+  font:15px/1.5 Inter,system-ui,Segoe UI,sans-serif;
+  color:var(--text)
+}
+.wrap{max-width:1050px;margin:42px auto;padding:0 18px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:24px}
+.brand{font-size:22px;font-weight:800;letter-spacing:.2px}
+.brand span{color:#8ea5ff}
+.tag{color:var(--muted);font-size:12px;border:1px solid var(--line);padding:6px 10px;border-radius:20px}
+.grid{display:grid;grid-template-columns:1.1fr .9fr;gap:18px}
+.panel{background:linear-gradient(180deg,#151f36,#10182a);border:1px solid var(--line);border-radius:18px;padding:22px;box-shadow:0 16px 45px #0003}
+.panel h2{font-size:17px;margin:0 0 18px}
+.fields{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.field.full{grid-column:1/-1}
+label{display:block;color:#b8c5dc;font-size:12px;margin:0 0 7px}
+input{width:100%;background:#0b1325;border:1px solid #2a3958;border-radius:10px;padding:12px;color:var(--text);outline:none}
+input:focus{border-color:var(--accent);box-shadow:0 0 0 3px #6d8cff22}
+.hint{font-size:11px;color:var(--muted);margin-top:5px}
+.actions{display:flex;gap:10px;margin-top:18px;flex-wrap:wrap}
+button{border:0;border-radius:10px;padding:12px 17px;font-weight:700;cursor:pointer}
+.primary{background:var(--accent);color:white}
+.secondary{background:#263550;color:#e8efff}
+.primary:disabled{opacity:.55;cursor:wait}
+.result{min-height:230px;background:#0b1325;border:1px dashed #354665;border-radius:14px;padding:18px;display:flex;flex-direction:column;justify-content:center}
+.empty{text-align:center;color:var(--muted)}
+.empty b{display:block;color:#dce6fa;font-size:16px;margin-bottom:5px}
+.result-label{color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:1px}
+.big{font-size:25px;font-weight:800;letter-spacing:1px;overflow-wrap:anywhere;margin:5px 0 14px}
+.code{color:#9fb4ff}
+.phone{color:#62ddb0}
+.copyrow{display:flex;justify-content:space-between;align-items:center;gap:8px;border-top:1px solid var(--line);padding-top:12px;margin-top:8px}
+.copy{padding:7px 10px;background:#263550;color:white;font-size:12px}
+.status{font-size:13px;color:var(--muted);margin-top:12px;white-space:pre-wrap;overflow-wrap:anywhere}
+.status.ok{color:var(--green)}
+.status.err{color:var(--red)}
+.warning{margin-top:18px;padding:12px 14px;border-radius:12px;background:#3a2c16;border:1px solid #6e5428;color:#f4d69a;font-size:12px}
+.errors{margin-top:18px}
+.errors h3{font-size:13px;margin:0 0 8px}
+.errors ul{padding-left:18px;margin:0;color:var(--muted);font-size:12px}
+.foot{color:#72819d;text-align:center;font-size:11px;margin:22px 0}
+@media(max-width:760px){
+  .grid{grid-template-columns:1fr}
+  .fields{grid-template-columns:1fr}
+  .field.full{grid-column:auto}
+  .wrap{margin:24px auto}
+  .top{align-items:flex-start;flex-direction:column}
+}
 </style>
 </head>
+
 <body>
 <div class="wrap">
-  <header class="top"><div class="brand">GRIZZLY<span>SMS</span> <span style="color:#dce6fa;font-size:14px;font-weight:500">/ Number Panel</span></div><div class="tag">API · getNumber</div></header>
-  <main class="grid">
-    <section class="panel">
-      <h2>Thông tin thuê số</h2>
-      <form id="requestForm">
-        <div class="fields">
-          <div class="field full"><label for="apiKey">API KEY</label><input id="apiKey" type="password" placeholder="Nhập API key GrizzlySMS" autocomplete="off" required><div class="hint">Khóa API được dùng để gửi yêu cầu thuê số.</div></div>
-          <div class="field"><label for="service">SERVICE</label><input id="service" placeholder="Ví dụ: mã dịch vụ" required></div>
-          <div class="field"><label for="country">COUNTRY</label><input id="country" value="any" placeholder="any hoặc mã quốc gia"></div>
-          <div class="field"><label for="maxPrice">MAX PRICE</label><input id="maxPrice" type="number" min="0" step="any" placeholder="Không bắt buộc"></div>
-          <div class="field"><label for="minPrice">MIN PRICE</label><input id="minPrice" type="number" min="0" step="any" placeholder="Không bắt buộc"></div>
-          <div class="field"><label for="providerIds">PROVIDER IDS</label><input id="providerIds" placeholder="1,2,3"></div>
-          <div class="field"><label for="exceptProviderIds">EXCEPT PROVIDER IDS</label><input id="exceptProviderIds" placeholder="1,2,3"></div>
-          <div class="field full"><label for="phoneException">PHONE EXCEPTION</label><input id="phoneException" placeholder="Ví dụ: 1628,147220"><div class="hint">Các tiền tố số điện thoại muốn loại trừ, phân tách bằng dấu phẩy.</div></div>
-        </div>
-        <div class="actions"><button class="primary" id="submitBtn" type="submit">Lấy số điện thoại</button><button class="secondary" type="reset">Xóa biểu mẫu</button></div>
-      </form>
-      <div class="warning">Lưu ý bảo mật: nếu đưa trang này lên GitHub Pages, API key sẽ được gửi từ trình duyệt và có thể bị xem trong DevTools. Dùng backend/Worker làm proxy để giữ API key an toàn. Trình duyệt cũng có thể chặn yêu cầu nếu API không bật CORS.</div>
-    </section>
-    <section class="panel">
-      <h2>Kết quả thuê số</h2>
-      <div class="result" id="resultBox">
-        <div class="empty"><b>Chưa có số điện thoại</b>Điền thông tin rồi nhấn “Lấy số điện thoại”.</div>
-      </div>
-      <div class="status" id="status" aria-live="polite">Đang chờ yêu cầu.</div>
-      <div class="errors"><h3>Mã lỗi thường gặp</h3><ul>
-        <li><b>BAD_KEY</b> — API key không hợp lệ.</li>
-        <li><b>NO_BALANCE</b> — Số dư không đủ.</li>
-        <li><b>NO_NUMBERS</b> — Hiện không có số phù hợp.</li>
-        <li><b>SERVICE_UNAVAILABLE_REGION</b> — Khu vực/IP bị hạn chế.</li>
-        <li><b>ACCESS_NUMBER</b> — Yêu cầu thành công, trả về mã kích hoạt và số điện thoại.</li>
-      </ul></div>
-    </section>
-  </main>
-  <div class="foot">Giao diện thử nghiệm tích hợp GrizzlySMS API · Không lưu API key vào bộ nhớ trình duyệt</div>
+
+<header class="top">
+  <div class="brand">
+    GRIZZLY<span>SMS</span>
+    <span style="color:#dce6fa;font-size:14px;font-weight:500">/ Number Panel</span>
+  </div>
+  <div class="tag">API · getNumberV2</div>
+</header>
+
+<main class="grid">
+
+<section class="panel">
+<h2>Thông tin thuê số</h2>
+
+<form id="requestForm">
+
+<div class="fields">
+
+<div class="field full">
+<label for="apiKey">API KEY</label>
+<input id="apiKey" type="password" placeholder="Nhập API key GrizzlySMS" autocomplete="off" required>
+<div class="hint">Không chia sẻ API key với người khác.</div>
 </div>
+
+<div class="field">
+<label for="service">SERVICE</label>
+<input id="service" placeholder="Ví dụ: mã dịch vụ" required>
+</div>
+
+<div class="field">
+<label for="country">COUNTRY</label>
+<input id="country" value="any" placeholder="any hoặc mã quốc gia">
+</div>
+
+<div class="field">
+<label for="maxPrice">MAX PRICE</label>
+<input id="maxPrice" type="number" min="0" step="any" placeholder="Không bắt buộc">
+</div>
+
+<div class="field">
+<label for="minPrice">MIN PRICE</label>
+<input id="minPrice" type="number" min="0" step="any" placeholder="Không bắt buộc">
+</div>
+
+<div class="field">
+<label for="providerIds">PROVIDER IDS</label>
+<input id="providerIds" placeholder="1,2,3">
+</div>
+
+<div class="field">
+<label for="exceptProviderIds">EXCEPT PROVIDER IDS</label>
+<input id="exceptProviderIds" placeholder="1,2,3">
+</div>
+
+<div class="field full">
+<label for="phoneException">PHONE EXCEPTION</label>
+<input id="phoneException" placeholder="Ví dụ: 1628,147220">
+<div class="hint">Các tiền tố số điện thoại muốn loại trừ, phân tách bằng dấu phẩy.</div>
+</div>
+
+</div>
+
+<div class="actions">
+<button class="primary" id="submitBtn" type="submit">Lấy số điện thoại</button>
+<button class="secondary" type="reset">Xóa biểu mẫu</button>
+</div>
+
+</form>
+
+<div class="warning">
+Lưu ý: GitHub Pages là website công khai. API key nhập trực tiếp tại trình duyệt có thể bị xem qua DevTools và Network. Nên sử dụng Cloudflare Worker/backend để bảo vệ API key.
+</div>
+
+</section>
+
+<section class="panel">
+
+<h2>Kết quả thuê số</h2>
+
+<div class="result" id="resultBox">
+  <div class="empty">
+    <b>Chưa có số điện thoại</b>
+    Điền thông tin rồi nhấn “Lấy số điện thoại”.
+  </div>
+</div>
+
+<div class="status" id="status" aria-live="polite">Đang chờ yêu cầu.</div>
+
+<div class="errors">
+<h3>Mã lỗi thường gặp</h3>
+<ul>
+<li><b>BAD_KEY</b> — API key không hợp lệ.</li>
+<li><b>BAD_ACTION</b> — Action không hợp lệ.</li>
+<li><b>NO_BALANCE</b> — Số dư không đủ.</li>
+<li><b>NO_NUMBERS</b> — Không có số phù hợp.</li>
+<li><b>SERVICE_UNAVAILABLE_REGION</b> — Khu vực/IP bị hạn chế.</li>
+<li><b>ACCESS_NUMBER</b> — Định dạng phản hồi API phiên bản cũ.</li>
+</ul>
+</div>
+
+</section>
+</main>
+
+<div class="foot">
+GrizzlySMS API · Number Panel · API V2
+</div>
+</div>
+
 <script>
 const $ = id => document.getElementById(id);
-const errorText = {
-  BAD_KEY:"API key không hợp lệ. Hãy kiểm tra lại khóa API.",
-  NO_BALANCE:"Số dư tài khoản không đủ. Vui lòng nạp thêm tiền.",
-  NO_NUMBERS:"Không có số điện thoại phù hợp. Thử lại hoặc chọn quốc gia khác.",
-  SERVICE_UNAVAILABLE_REGION:"Dịch vụ bị hạn chế tại khu vực/IP hiện tại.",
-  ACCESS_NUMBER:"Thuê số thành công."
-};
-function showStatus(message,type=""){ $("status").className="status "+type; $("status").textContent=message; }
+
+function showStatus(message,type=""){
+  $("status").className="status "+type;
+  $("status").textContent=message;
+}
+
 function copyValue(value,button){
-  navigator.clipboard.writeText(value).then(()=>{const old=button.textContent;button.textContent="Đã copy";setTimeout(()=>button.textContent=old,1200)}).catch(()=>showStatus("Không thể copy tự động. Hãy chọn và copy thủ công.","err"));
-}
-function renderResult(code,phone){
-  $("resultBox").innerHTML=`
-    <div class="result-label">Activation code</div><div class="big code" id="activationCode"></div>
-    <div class="copyrow"><span>Mã kích hoạt</span><button class="copy" id="copyCode">Copy mã</button></div>
-    <div class="result-label" style="margin-top:18px">Phone number</div><div class="big phone" id="phoneNumber"></div>
-    <div class="copyrow"><span>Số điện thoại</span><button class="copy" id="copyPhone">Copy số</button></div>`;
-  $("activationCode").textContent=code;$("phoneNumber").textContent=phone;
-  $("copyCode").addEventListener("click",()=>copyValue(code,$("copyCode")));
-  $("copyPhone").addEventListener("click",()=>copyValue(phone,$("copyPhone")));
-}
-$("requestForm").addEventListener("submit",async e=>{
-  e.preventDefault();
-  const key=$("apiKey").value.trim(), service=$("service").value.trim();
-  if(!key||!service){showStatus("Vui lòng nhập API key và service.","err");return}
-  const params=new URLSearchParams({api_key:key,action:"getNumber",service,country:$("country").value.trim()||"any"});
-  ["maxPrice","minPrice","providerIds","exceptProviderIds","phoneException"].forEach(id=>{
-    const value=$(id).value.trim();if(value)params.set(id,value);
+  if(!value)return;
+
+  navigator.clipboard.writeText(String(value))
+  .then(()=>{
+    const old=button.textContent;
+    button.textContent="Đã copy";
+    setTimeout(()=>button.textContent=old,1200);
+  })
+  .catch(()=>{
+    showStatus("Không thể copy tự động. Hãy copy thủ công.","err");
   });
-  const btn=$("submitBtn");btn.disabled=true;btn.textContent="Đang gửi yêu cầu...";
-  showStatus("Đang kết nối GrizzlySMS...");
+}
+
+function renderResult(activationId,phone,cost){
+  $("resultBox").innerHTML=`
+    <div class="result-label">Activation ID</div>
+    <div class="big code" id="activationId"></div>
+
+    <div class="copyrow">
+      <span>Mã đơn thuê</span>
+      <button class="copy" id="copyId">Copy ID</button>
+    </div>
+
+    <div class="result-label" style="margin-top:18px">Phone number</div>
+    <div class="big phone" id="phoneNumber"></div>
+
+    <div class="copyrow">
+      <span>Số điện thoại</span>
+      <button class="copy" id="copyPhone">Copy số</button>
+    </div>
+
+    <div class="result-label" style="margin-top:18px">Activation cost</div>
+    <div class="big" id="activationCost"></div>
+  `;
+
+  $("activationId").textContent=activationId;
+  $("phoneNumber").textContent=phone;
+  $("activationCost").textContent=cost ?? "Không có dữ liệu";
+
+  $("copyId").addEventListener("click",()=>{
+    copyValue(activationId,$("copyId"));
+  });
+
+  $("copyPhone").addEventListener("click",()=>{
+    copyValue(phone,$("copyPhone"));
+  });
+}
+
+function showApiError(body){
+  const messages={
+    BAD_KEY:"API key không hợp lệ. Kiểm tra lại API key.",
+    BAD_ACTION:"Action không hợp lệ. Kiểm tra phiên bản API.",
+    NO_BALANCE:"Số dư tài khoản không đủ.",
+    NO_NUMBERS:"Không có số phù hợp. Thử quốc gia hoặc dịch vụ khác.",
+    SERVICE_UNAVAILABLE_REGION:"Khu vực/IP hiện tại bị hạn chế.",
+    ACCOUNT_BLOCKED:"Tài khoản API bị khóa.",
+    BAD_SERVICE:"Mã dịch vụ không hợp lệ.",
+    BAD_COUNTRY:"Mã quốc gia không hợp lệ."
+  };
+
+  showStatus(messages[body] || ("API trả về: "+body),"err");
+}
+
+$("requestForm").addEventListener("submit",async e=>{
+
+  e.preventDefault();
+
+  const key=$("apiKey").value.trim();
+  const service=$("service").value.trim();
+
+  if(!key || !service){
+    showStatus("Vui lòng nhập API key và service.","err");
+    return;
+  }
+
+  const params=new URLSearchParams({
+    api_key:key,
+    action:"getNumberV2",
+    service:service,
+    country:$("country").value.trim() || "any"
+  });
+
+  [
+    "maxPrice",
+    "minPrice",
+    "providerIds",
+    "exceptProviderIds",
+    "phoneException"
+  ].forEach(id=>{
+    const value=$(id).value.trim();
+    if(value)params.set(id,value);
+  });
+
+  const btn=$("submitBtn");
+
+  btn.disabled=true;
+  btn.textContent="Đang gửi yêu cầu...";
+
+  showStatus("Đang kết nối GrizzlySMS API V2...");
+
   try{
-    const response=await fetch("https://api.grizzlysms.com/stubs/handler_api.php?"+params.toString(),{method:"GET"});
+
+    const url=
+      "https://api.grizzlysms.com/stubs/handler_api.php?"
+      +params.toString();
+
+    const response=await fetch(url,{
+      method:"GET"
+    });
+
     const body=(await response.text()).trim();
-    if(!response.ok)throw new Error("HTTP "+response.status+" — "+body);
-    if(body.startsWith("ACCESS_NUMBER:")){
-      const parts=body.split(":");
-      if(parts.length>=3){renderResult(parts[1],parts.slice(2).join(":"));showStatus("Thuê số thành công. Hãy sử dụng số điện thoại và mã kích hoạt theo quy trình dịch vụ.","ok")}
-      else showStatus("Phản hồi không đúng định dạng: "+body,"err");
-    }else{
-      const message=errorText[body]||("API trả về: "+body);
-      showStatus(message,"err");
+
+    if(!response.ok){
+      throw new Error("HTTP "+response.status+": "+body);
     }
+
+    let data;
+
+    try{
+      data=JSON.parse(body);
+    }catch{
+      showApiError(body);
+      return;
+    }
+
+    // Kiểm tra dữ liệu thuê số V2
+    if(
+      data.activationId !== undefined &&
+      data.phoneNumber !== undefined
+    ){
+
+      renderResult(
+        data.activationId,
+        data.phoneNumber,
+        data.activationCost
+      );
+
+      showStatus(
+        "Thuê số thành công!\n"+
+        "Activation ID: "+data.activationId+"\n"+
+        "Phone: "+data.phoneNumber+"\n"+
+        "Cost: "+(data.activationCost ?? "N/A")+
+        "\n\nĐơn thuê đã được tạo. Đang chờ SMS.",
+        "ok"
+      );
+
+    }else{
+
+      const error=
+        data.message ||
+        data.error ||
+        data.status ||
+        body;
+
+      showApiError(String(error));
+    }
+
   }catch(err){
+
     const msg=String(err);
-    showStatus(msg.includes("Failed to fetch")?"Không thể gọi API từ trình duyệt. Có thể API chặn CORS hoặc kết nối bị lỗi. Hãy dùng backend/Cloudflare Worker làm proxy; không nên công khai API key.":msg,"err");
-  }finally{btn.disabled=false;btn.textContent="Lấy số điện thoại"}
+
+    if(
+      msg.includes("Failed to fetch") ||
+      msg.includes("NetworkError")
+    ){
+      showStatus(
+        "Không thể kết nối API. Có thể do CORS hoặc lỗi mạng. Hãy sử dụng backend/Cloudflare Worker làm proxy.",
+        "err"
+      );
+    }else{
+      showStatus(msg,"err");
+    }
+
+  }finally{
+
+    btn.disabled=false;
+    btn.textContent="Lấy số điện thoại";
+
+  }
+
 });
-$("requestForm").addEventListener("reset",()=>{setTimeout(()=>{ $("resultBox").innerHTML='<div class="empty"><b>Chưa có số điện thoại</b>Điền thông tin rồi nhấn “Lấy số điện thoại”.</div>';showStatus("Đã xóa biểu mẫu.")},0)});
+
+$("requestForm").addEventListener("reset",()=>{
+  setTimeout(()=>{
+    $("resultBox").innerHTML=`
+      <div class="empty">
+        <b>Chưa có số điện thoại</b>
+        Điền thông tin rồi nhấn “Lấy số điện thoại”.
+      </div>
+    `;
+    showStatus("Đã xóa biểu mẫu.");
+  },0);
+});
+
 </script>
 </body>
 </html>
